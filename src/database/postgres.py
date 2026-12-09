@@ -8,11 +8,9 @@ from psycopg import Connection
 from src.config import DatabaseConfig
 
 
-DDL_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "sql"
-    / "ddl"
-    / "001_analytics_schema.sql"
+DDL_PATHS = (
+    Path(__file__).resolve().parents[2] / "sql" / "ddl" / "001_analytics_schema.sql",
+    Path(__file__).resolve().parents[2] / "sql" / "ddl" / "002_etl_fact_metadata.sql",
 )
 
 
@@ -38,10 +36,12 @@ def test_connection() -> None:
             cursor.fetchone()
 
 
-def apply_ddl(ddl_path: Path = DDL_PATH) -> None:
-    if not ddl_path.is_file():
-        raise FileNotFoundError(f"DDL file not found: {ddl_path}")
+def apply_ddl(ddl_paths: tuple[Path, ...] = DDL_PATHS) -> None:
+    missing = [path for path in ddl_paths if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(f"DDL file not found: {missing[0]}")
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute(ddl_path.read_text(encoding="utf-8"))
+            for ddl_path in ddl_paths:
+                cursor.execute(ddl_path.read_text(encoding="utf-8"))

@@ -1,7 +1,16 @@
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from dotenv import load_dotenv
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+ENV_PATH = REPOSITORY_ROOT / ".env"
+
+
+def load_environment() -> None:
+    load_dotenv(ENV_PATH)
 
 
 @dataclass(frozen=True)
@@ -15,7 +24,7 @@ class DatabaseConfig:
 
     @classmethod
     def from_env(cls) -> "DatabaseConfig":
-        load_dotenv()
+        load_environment()
         values = {
             "DB_HOST": os.getenv("DB_HOST"),
             "DB_PORT": os.getenv("DB_PORT", "5432"),
@@ -40,3 +49,20 @@ class DatabaseConfig:
             password=values["DB_PASSWORD"],
             sslmode=os.getenv("DB_SSLMODE", "require"),
         )
+
+
+@dataclass(frozen=True)
+class ETLConfig:
+    sqlite_source_path: Path
+
+    @classmethod
+    def from_env(cls) -> "ETLConfig":
+        load_environment()
+        configured_path = os.getenv(
+            "SQLITE_SOURCE_PATH",
+            "../RoddysCoffee-Windows-v5/roddy_cafe.db",
+        )
+        path = Path(configured_path).expanduser()
+        if not path.is_absolute():
+            path = REPOSITORY_ROOT / path
+        return cls(sqlite_source_path=path.resolve())

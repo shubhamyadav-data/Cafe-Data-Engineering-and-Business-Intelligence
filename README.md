@@ -12,8 +12,9 @@ Power BI. The POS application is not rebuilt or modified here.
 
 - Phase 1: existing SQLite source inspection complete.
 - Phase 2: repository structure and configuration complete.
-- Phase 3: Supabase PostgreSQL connection and warehouse setup in progress.
-- Cloud warehouse, ETL, tests, SQL analytics and Power BI are added in later phases.
+- Phase 3: Supabase PostgreSQL connection and warehouse setup complete.
+- Phase 4: read-only, dry-run-first ETL implemented; live data load awaits approval.
+- SQL analytics, Power BI and portfolio finalization follow in later phases.
 
 ## Target architecture
 
@@ -80,4 +81,37 @@ from committed data.
 
 Do not upload credentials or database backups to GitHub. If credentials were
 ever committed or shared, rotate the database password in Supabase.
+
+## Phase 4 — Read-only ETL
+
+The source is the existing POS file at
+`C:\Users\KING\Downloads\RoddysCoffee-Windows-v5\roddy_cafe.db`. Configure
+`SQLITE_SOURCE_PATH` in the analytics repository's local `.env` if the POS
+installation is elsewhere. The extractor opens SQLite in read-only mode and
+does not copy the operational database.
+
+Run a dry run from the analytics repository:
+
+```powershell
+python -m src.main
+```
+
+Dry-run is the default: it prints source, transformed, rejected and demo-order
+counts, but does not connect to Supabase or write any records. It performs
+order-level and item-level financial reconciliation and identifies `DEMO/`
+invoices without discarding them.
+
+The additive migration adds `fact_orders.is_demo` and
+`fact_sales.source_product_name`. Warehouse inserts are keyed and use
+`ON CONFLICT DO NOTHING`, so repeated runs do not duplicate or overwrite facts
+or dimensions. Existing warehouse rows are intentionally immutable to this
+pipeline; source corrections are not automatically applied and require explicit
+manual reconciliation rather than overwriting loaded values. The ETL records
+audit, reject and watermark metadata when run in load mode. Reject payloads are
+not populated.
+
+**Do not run `python -m src.main --load` until a live warehouse data load has
+been explicitly approved.** No real POS records are loaded as part of setup or
+dry-run. The migration itself only adds metadata columns and does not replace
+existing warehouse rows.
 

@@ -17,7 +17,7 @@ def main() -> None:
             file=sys.stderr,
         )
         raise SystemExit(1) from None
-    print("Analytics schema created or already up to date.")
+    print("Analytics schema and additive migrations applied.")
 
 
 if __name__ == "__main__":
