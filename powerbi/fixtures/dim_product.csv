@@ -1,0 +1,4 @@
+product_key,source_product_id,product_name,category,current_price,active,last_updated_at
+9001,9201,Synthetic Product A,Synthetic Category A,63.00,true,2026-01-01T00:00:00Z
+9002,9202,Synthetic Product B,Synthetic Category A,52.50,true,2026-01-01T00:00:00Z
+9003,9203,Synthetic Product C,Synthetic Category B,84.00,true,2026-01-01T00:00:00Z

@@ -1,0 +1,23 @@
+table 'Order View'
+	lineageTag: e2ea231c-3f95-44b4-8cb9-1c1798d1c989
+
+	column 'Order View'
+		dataType: string
+		lineageTag: afdcfc3e-06c0-49af-96c8-6195c48591b7
+		summarizeBy: none
+		sourceColumn: [Order View]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Order View' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Order View", STRING,
+				    {
+				        { "Genuine Orders" },
+				        { "Demo Orders" },
+				        { "All Orders" }
+				    }
+				)
+

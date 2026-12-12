@@ -1,0 +1,45 @@
+relationship 39593909-e659-403e-8fcf-76bf523f2e8d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.date_value
+	toColumn: LocalDateTable_91714950-0fbc-471f-9a6d-9268fb5a91eb.Date
+
+relationship b9ec2041-7a45-4971-aee2-4147dc4d6502
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.source_order_timestamp
+	toColumn: LocalDateTable_8a807da7-3a3a-4bed-842f-3dc45df851d1.Date
+
+relationship f2b657a7-1ac4-4838-a6e9-d751461a28fd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.loaded_at
+	toColumn: LocalDateTable_0bb29a87-1ba9-4850-b3dc-a80fad70b28f.Date
+
+relationship 7e8df9c4-fd18-4a6d-b8aa-4e1213ee26ce
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_sales.loaded_at
+	toColumn: LocalDateTable_c38369e0-484f-4296-923b-fcaa06732fd5.Date
+
+relationship cf344486-96cd-44e8-ab81-6d7683f730f2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_product.last_updated_at
+	toColumn: LocalDateTable_fd8adfeb-3cda-4329-8680-24e2c6d03313.Date
+
+relationship AutoDetected_e48d3034-a7ad-426b-9870-752d45834bb4
+	fromColumn: fact_sales.source_order_id
+	toColumn: fact_orders.source_order_id
+
+relationship AutoDetected_96f397d3-ac5a-43c7-a1fa-9b201f956604
+	fromColumn: fact_orders.payment_key
+	toColumn: dim_payment_method.payment_key
+
+relationship AutoDetected_18776829-8707-4be2-b36b-2331e55ab8e3
+	fromColumn: fact_orders.order_type_key
+	toColumn: dim_order_type.order_type_key
+
+relationship AutoDetected_0c2341f0-e347-44b8-825a-519f225c5913
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key
+
+relationship 0b91216e-a3da-2f75-b40e-a964a8841b62
+	fromColumn: fact_orders.date_key
+	toColumn: Calendar.date_key
+

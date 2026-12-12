@@ -1,0 +1,90 @@
+table dim_product
+	lineageTag: 8020e519-21e2-43a8-aed2-b6eea2a38be6
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3caec9dd-357d-4359-b44c-fd23141a88cd
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: aed76ba8-19ec-45e8-a845-7a9fe49c7790
+		summarizeBy: sum
+		sourceColumn: source_product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: b62cd227-e79f-4cf4-899d-5dd61a5eb61e
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 958b9201-b444-4f97-8365-a37e352a797c
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_price
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 317971f7-5478-4bc2-b765-9f09c74e6cb2
+		summarizeBy: sum
+		sourceColumn: current_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column active
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 716a3d39-6e76-4ed4-b520-9aad5b78dde8
+		summarizeBy: none
+		sourceColumn: active
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 06f42f8a-9fd0-4760-ab68-18905d72d779
+		summarizeBy: none
+		sourceColumn: last_updated_at
+
+		variation Variation
+			isDefault
+			relationship: cf344486-96cd-44e8-ab81-6d7683f730f2
+			defaultHierarchy: LocalDateTable_fd8adfeb-3cda-4329-8680-24e2c6d03313.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+partition dim_product = m
+	mode: import
+	source =
+		let
+			ReadCsv = (path as text) as table =>
+				Table.PromoteHeaders(
+					Csv.Document(File.Contents(path), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					[PromoteAllScalars=true]
+				),
+			SourceRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\source\dim_product.csv"),
+			OverlayRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\demo_overlay\dim_product.csv"),
+			CombinedRows = Table.Combine({SourceRows, OverlayRows}),
+			DeduplicatedRows = Table.Distinct(CombinedRows, {"product_key"}),
+			#"Changed Type" = Table.TransformColumnTypes(DeduplicatedRows, {{"product_key", Int64.Type}, {"source_product_id", Int64.Type}, {"product_name", type text}, {"category", type text}, {"current_price", Currency.Type}, {"active", type logical}, {"last_updated_at", type nullable datetime}}, "en-US")
+		in
+			#"Changed Type"
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,40 @@
+table dim_payment_method
+	lineageTag: 9a051a55-c9c7-4069-948e-7c16a9fb7e59
+
+	column payment_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 6156d296-6757-43d1-9e86-c1a9a07fa2af
+		summarizeBy: none
+		sourceColumn: payment_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 9dac9c81-78c1-459d-a781-93a505cccd78
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+partition dim_payment_method = m
+	mode: import
+	source =
+		let
+			ReadCsv = (path as text) as table =>
+				Table.PromoteHeaders(
+					Csv.Document(File.Contents(path), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					[PromoteAllScalars=true]
+				),
+			SourceRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\source\dim_payment_method.csv"),
+			OverlayRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\demo_overlay\dim_payment_method.csv"),
+			CombinedRows = Table.Combine({SourceRows, OverlayRows}),
+			DeduplicatedRows = Table.Distinct(CombinedRows, {"payment_key"}),
+			#"Changed Type" = Table.TransformColumnTypes(DeduplicatedRows, {{"payment_key", Int64.Type}, {"payment_method", type text}}, "en-US")
+		in
+			#"Changed Type"
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

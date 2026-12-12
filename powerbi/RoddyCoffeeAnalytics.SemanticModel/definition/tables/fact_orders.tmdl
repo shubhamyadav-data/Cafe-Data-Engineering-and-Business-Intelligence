@@ -1,0 +1,403 @@
+table fact_orders
+	lineageTag: 0d2381a2-1d7d-4fc1-81dc-d0225aabec84
+
+	measure 'Total Orders' = ```
+			
+			CALCULATE (
+			    COUNTROWS ( fact_orders ),
+			    fact_orders[is_demo] = FALSE()
+			)
+			
+			```
+		formatString: 0
+		lineageTag: e9169df5-f9fa-4522-83b7-b04f095b3010
+
+	measure Calculation = [Selected Revenue]
+		lineageTag: 51c46f40-8f96-4f76-9321-b92ccf9e476a
+
+	measure 'Genuine AOV' =
+			
+			DIVIDE (
+			    [Genuine Revenue],
+			    [Total Orders],
+			    0
+			)
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: d47566aa-0148-4a15-b2b9-0888fa3374dd
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Genuine CGST' = ```
+			
+			CALCULATE (
+			    SUM ( fact_orders[cgst_amount] ),
+			    fact_orders[is_demo] = FALSE()
+			)
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: e141042c-687b-4294-b42a-732618fb87c9
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Genuine SGST' = ```
+			
+			CALCULATE (
+			    SUM ( fact_orders[sgst_amount] ),
+			    fact_orders[is_demo] = FALSE()
+			)
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 6657ef13-bd85-4680-8930-c9b9839c935b
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Genuine Total GST' = ```
+			
+			[Genuine CGST] + [Genuine SGST]
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 4372799b-d20d-462d-8c47-c51b7ba31158
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Previous Month Revenue' = ```
+			
+			VAR AnchorDate = MAX ( Calendar[Date] )
+			VAR PriorMonthStart = EOMONTH ( AnchorDate, -2 ) + 1
+			VAR PriorMonthEnd = EOMONTH ( AnchorDate, -1 )
+			RETURN
+			    CALCULATE (
+			        [Selected Revenue],
+			        REMOVEFILTERS ( Calendar ),
+			        DATESBETWEEN ( Calendar[Date], PriorMonthStart, PriorMonthEnd )
+			    )
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 4fbf4c90-b5ff-4daa-8a9b-c12582ca7bc5
+
+	measure 'MoM Revenue Growth %' = ```
+			
+			VAR CurrentRevenue = [Selected Revenue]
+			VAR PreviousRevenue = [Previous Month Revenue]
+			RETURN
+			    IF (
+			        NOT HASONEVALUE ( Calendar[Year Month] )
+			            || ISBLANK ( PreviousRevenue )
+			            || PreviousRevenue = 0,
+			        BLANK (),
+			        DIVIDE (
+			            CurrentRevenue - PreviousRevenue,
+			            PreviousRevenue
+			        )
+			    )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 8fbb0218-cc63-4fde-9388-188ba974fbc9
+
+	measure 'MoM Status' = ```
+			
+			VAR AnchorDate =
+			    MAX ( Calendar[Date] )
+			VAR PreviousMonthStart =
+			    EOMONTH ( AnchorDate, -2 ) + 1
+			VAR PreviousMonthEnd =
+			    EOMONTH ( AnchorDate, -1 )
+			VAR PreviousMonthRevenue =
+			    [Previous Month Revenue]
+			VAR CurrentMonthRevenue =
+			    [Selected Revenue]
+			VAR PreviousMonthOrders =
+			    CALCULATE (
+			        [Selected Orders],
+			        REMOVEFILTERS ( Calendar ),
+			        DATESBETWEEN ( Calendar[Date], PreviousMonthStart, PreviousMonthEnd )
+			    )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT HASONEVALUE ( Calendar[Year Month] ),
+			            "Select one month",
+			        ISBLANK ( CurrentMonthRevenue ),
+			            "No current month data",
+			        ISBLANK ( PreviousMonthRevenue ),
+			            "No previous-month data",
+			        PreviousMonthRevenue = 0 || ISBLANK ( PreviousMonthOrders ),
+			            "Zero previous-month revenue",
+			        "Valid growth"
+			    )
+			
+			```
+		lineageTag: 9b5dd183-28fb-4886-9d66-808df676f79e
+
+	measure 'Demo Orders' = ```
+			
+			CALCULATE (
+			    COUNTROWS ( fact_orders ),
+			    fact_orders[is_demo] = TRUE()
+			)
+			
+			```
+		formatString: 0
+		lineageTag: b06876fc-323f-45b1-9288-def781ca2c51
+
+	measure 'Demo Revenue' = ```
+			
+			CALCULATE (
+			    SUM ( fact_orders[total_amount] ),
+			    fact_orders[is_demo] = TRUE()
+			)
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 00b2efc4-3046-480f-84d1-31ae634bc7c8
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Genuine Revenue' =
+			
+			CALCULATE (
+			    SUM ( fact_orders[total_amount] ),
+			    fact_orders[is_demo] = FALSE()
+			)
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: a0e394b2-ba9a-430c-8065-576ff9ac04bc
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected Order View' = SELECTEDVALUE ( 'Order View'[Order View], "Genuine Orders" )
+		lineageTag: 9808650d-8626-4638-a26e-e66ca952df47
+
+	measure 'All Orders' = COUNTROWS ( fact_orders )
+		formatString: 0
+		lineageTag: 82ea8a8c-9196-45c8-bf24-32a12e17532c
+
+	measure 'Selected Orders' = SWITCH ( [Selected Order View], "Genuine Orders", [Total Orders], "Demo Orders", [Demo Orders], [All Orders] )
+		formatString: 0
+		lineageTag: 0087da24-b55d-4b1c-a5f5-a8dcac4858d9
+
+	measure 'Selected Revenue' = SWITCH ( [Selected Order View], "Genuine Orders", [Genuine Revenue], "Demo Orders", [Demo Revenue], [All Revenue] )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 21c6e3b6-5c70-4400-8f89-f864eb2e5703
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'All Revenue' = SUM ( fact_orders[total_amount] )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: a5ced9b6-62c9-4d55-9cca-62e570312223
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Demo AOV' = DIVIDE ( [Demo Revenue], [Demo Orders] )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: eeaefbda-1e08-4b32-9eaa-9ba4edb24f30
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected AOV' = DIVIDE ( [Selected Revenue], [Selected Orders] )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 64a79f37-dfb8-4929-a53d-42a8ea949b30
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected CGST' = SWITCH ( [Selected Order View], "Genuine Orders", [Genuine CGST], "Demo Orders", CALCULATE ( SUM ( fact_orders[cgst_amount] ), fact_orders[is_demo] = TRUE () ), SUM ( fact_orders[cgst_amount] ) )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: cf64ef48-cde5-4636-a74e-1c2682fb5745
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected SGST' = SWITCH ( [Selected Order View], "Genuine Orders", [Genuine SGST], "Demo Orders", CALCULATE ( SUM ( fact_orders[sgst_amount] ), fact_orders[is_demo] = TRUE () ), SUM ( fact_orders[sgst_amount] ) )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: eef09ea6-c705-4173-b0e6-fc24d591c610
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected Total GST' = [Selected CGST] + [Selected SGST]
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 37ecc9b5-306a-46f1-b9a9-346092715738
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	column order_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d41e714e-057b-4421-83ec-ec49830a034b
+		summarizeBy: sum
+		sourceColumn: order_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b96b1421-5472-4062-9fb8-4ebb183d115c
+		summarizeBy: none
+		sourceColumn: source_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_number
+		dataType: string
+		lineageTag: ced9bfa4-784b-4de3-af32-b683c54decd1
+		summarizeBy: none
+		sourceColumn: invoice_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4230cedb-ceec-4248-a4ac-f4eab8ae3258
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_key
+		dataType: int64
+		formatString: 0
+		lineageTag: aa23f7fc-6ebf-4e95-b7e1-a6dad05781ce
+		summarizeBy: none
+		sourceColumn: payment_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 283eafde-dcb7-43b7-a55f-78f7cdbbabbc
+		summarizeBy: none
+		sourceColumn: order_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtotal
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 90529fc4-b5ce-444c-b6f5-ec0ceb5b889b
+		summarizeBy: sum
+		sourceColumn: subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column discount_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 386eda6d-3ab4-4c6f-b698-54d0cb0bc7b2
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column cgst_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: a6ec6e26-c124-46fd-a375-d96f61fd5070
+		summarizeBy: sum
+		sourceColumn: cgst_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column sgst_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 6cba06b4-05fb-4508-a538-6460d31447b0
+		summarizeBy: sum
+		sourceColumn: sgst_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column round_off
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 82c4f807-894a-4f51-8d68-21e92d0b1424
+		summarizeBy: sum
+		sourceColumn: round_off
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column total_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 87e05876-a771-4c51-abe9-c02f10c79f0f
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column gst_inclusive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 005377cb-6947-4420-9cb7-84f6a6dcd12b
+		summarizeBy: none
+		sourceColumn: gst_inclusive
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_order_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f7c49fd0-f500-4781-99fd-a47ba25c1a16
+		summarizeBy: none
+		sourceColumn: source_order_timestamp
+
+		variation Variation
+			isDefault
+			relationship: b9ec2041-7a45-4971-aee2-4147dc4d6502
+			defaultHierarchy: LocalDateTable_8a807da7-3a3a-4bed-842f-3dc45df851d1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column loaded_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f1192b2a-c64a-40bb-bb83-884c6658ce79
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+		variation Variation
+			isDefault
+			relationship: f2b657a7-1ac4-4838-a6e9-d751461a28fd
+			defaultHierarchy: LocalDateTable_0bb29a87-1ba9-4850-b3dc-a80fad70b28f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_demo
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9d3d4a5b-bbb7-4429-8fc5-439dc8159e16
+		summarizeBy: none
+		sourceColumn: is_demo
+
+		annotation SummarizationSetBy = Automatic
+
+partition fact_orders = m
+	mode: import
+	source =
+		let
+			ReadCsv = (path as text) as table =>
+				Table.PromoteHeaders(
+					Csv.Document(File.Contents(path), [Delimiter=",", Columns=16, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					[PromoteAllScalars=true]
+				),
+			SourceRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\source\fact_orders.csv"),
+			OverlayRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\demo_overlay\fact_orders.csv"),
+			CombinedRows = Table.Combine({SourceRows, OverlayRows}),
+			NormalizedLoadedAt = Table.TransformColumns(CombinedRows, {{"loaded_at", each if _ = null or Text.Trim(Text.From(_)) = "" then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(Text.From(_)))), type nullable datetime}}),
+			#"Changed Type" = Table.TransformColumnTypes(NormalizedLoadedAt, {{"order_key", Int64.Type}, {"source_order_id", Int64.Type}, {"invoice_number", type text}, {"date_key", Int64.Type}, {"payment_key", Int64.Type}, {"order_type_key", Int64.Type}, {"subtotal", Currency.Type}, {"discount_amount", Currency.Type}, {"cgst_amount", Currency.Type}, {"sgst_amount", Currency.Type}, {"round_off", Currency.Type}, {"total_amount", Currency.Type}, {"gst_inclusive", type logical}, {"source_order_timestamp", type datetime}, {"loaded_at", type nullable datetime}, {"is_demo", type logical}}, "en-US")
+		in
+			#"Changed Type"
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,109 @@
+table dim_date
+	lineageTag: c22ddb79-22c2-4266-b88c-6e1b8075c03e
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 6811060d-8feb-4bfc-aa95-3aa4987fb17d
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_value
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 23cd1443-1dbb-454b-9f17-652c264fa7b9
+		summarizeBy: none
+		sourceColumn: date_value
+
+		variation Variation
+			isDefault
+			relationship: 39593909-e659-403e-8fcf-76bf523f2e8d
+			defaultHierarchy: LocalDateTable_91714950-0fbc-471f-9a6d-9268fb5a91eb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_number
+		dataType: int64
+		formatString: 0
+		lineageTag: ee1762d3-5c36-4856-ab44-b8bd663b6153
+		summarizeBy: sum
+		sourceColumn: day_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: e63233e0-d21e-42bc-9e6d-adacb493fdf9
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 8988a02f-a77b-40ec-b07e-07dd61a5c53a
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 396515b0-4bbf-4958-985c-e549683bb947
+		summarizeBy: sum
+		sourceColumn: quarter_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 494b96e9-7c1e-484c-a036-94211216f58f
+		summarizeBy: sum
+		sourceColumn: year_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_name
+		dataType: string
+		lineageTag: f378c2d0-75e2-4053-9e9e-afdffe5abaa4
+		summarizeBy: none
+		sourceColumn: weekday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d6a74c1c-ddd9-49b4-853a-1925e827b549
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+partition dim_date = m
+	mode: import
+	source =
+		let
+			ReadCsv = (path as text) as table =>
+				Table.PromoteHeaders(
+					Csv.Document(File.Contents(path), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					[PromoteAllScalars=true]
+				),
+			SourceRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\source\dim_date.csv"),
+			OverlayRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\demo_overlay\dim_date.csv"),
+			CombinedRows = Table.Combine({SourceRows, OverlayRows}),
+			DeduplicatedRows = Table.Distinct(CombinedRows, {"date_key"}),
+			#"Changed Type" = Table.TransformColumnTypes(DeduplicatedRows, {{"date_key", Int64.Type}, {"date_value", type date}, {"day_number", Int64.Type}, {"month_number", Int64.Type}, {"month_name", type text}, {"quarter_number", Int64.Type}, {"year_number", Int64.Type}, {"weekday_name", type text}, {"is_weekend", type logical}}, "en-US")
+		in
+			#"Changed Type"
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

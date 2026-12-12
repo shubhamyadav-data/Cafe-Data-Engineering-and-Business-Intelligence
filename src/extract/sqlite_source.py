@@ -1,5 +1,5 @@
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -10,6 +10,7 @@ class SourceSnapshot:
     orders: list[dict[str, Any]]
     order_items: list[dict[str, Any]]
     products: list[dict[str, Any]]
+    settings: dict[str, Any] = field(default_factory=dict)
 
 
 def _read_table(connection: sqlite3.Connection, table: str) -> list[dict[str, Any]]:
@@ -30,10 +31,20 @@ def extract_snapshot(database_path: Path) -> SourceSnapshot:
         orders = _read_table(connection, "orders")
         order_items = _read_table(connection, "order_items")
         products = _read_table(connection, "products")
+        settings = dict(
+            connection.execute(
+                """
+                SELECT key, value
+                FROM settings
+                WHERE key IN ('CGST_RATE', 'SGST_RATE')
+                """
+            ).fetchall()
+        )
         return SourceSnapshot(
             orders=orders,
             order_items=order_items,
             products=products,
+            settings=settings,
         )
     finally:
         connection.close()

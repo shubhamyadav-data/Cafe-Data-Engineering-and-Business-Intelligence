@@ -1,0 +1,90 @@
+{
+  "name": "RoddyCoffeeTheme-5ac12f93.json",
+  "dataColors": [
+    "#4A2C20",
+    "#9A6847",
+    "#C49A6C",
+    "#705544",
+    "#66745A",
+    "#D9C7B3",
+    "#33302D"
+  ],
+  "good": "#557A58",
+  "neutral": "#B47D43",
+  "bad": "#A44D43",
+  "maximum": "#9A6847",
+  "center": "#D9C7B3",
+  "minimum": "#F7F2EA",
+  "null": "#E6DBCF",
+  "firstLevelElements": "#4A2C20",
+  "secondLevelElements": "#705544",
+  "thirdLevelElements": "#E6DBCF",
+  "fourthLevelElements": "#9A6847",
+  "background": "#F7F2EA",
+  "secondaryBackground": "#FFFCF7",
+  "tableAccent": "#9A6847",
+  "textClasses": {
+    "title": {
+      "fontSize": 18,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#4A2C20"
+    },
+    "callout": {
+      "fontSize": 36,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#4A2C20",
+      "bold": true
+    },
+    "header": {
+      "fontSize": 16,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#4A2C20"
+    },
+    "label": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI",
+      "color": "#33302D"
+    },
+    "lightLabel": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI",
+      "color": "#33302D"
+    },
+    "boldLabel": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#33302D"
+    }
+  },
+  "visualStyles": {
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "textSize": 18,
+            "fontColor": {
+              "solid": {
+                "color": "#4A2C20"
+              }
+            },
+            "outlineStyle": 0
+          }
+        ],
+        "items": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "textSize": 18,
+            "fontColor": {
+              "solid": {
+                "color": "#4A2C20"
+              }
+            },
+            "outlineStyle": 0,
+            "padding": 4
+          }
+        ]
+      }
+    }
+  }
+}

@@ -44,6 +44,7 @@ def valid_snapshot(invoice_number="DEMO/0001"):
                 "taxable_total": 100.0,
             }
         ],
+        settings={"CGST_RATE": 2.5, "SGST_RATE": 2.5},
     )
 
 

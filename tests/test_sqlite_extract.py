@@ -23,12 +23,15 @@ def create_source_database(path: Path) -> None:
             product_name TEXT, quantity INTEGER, price REAL, total REAL,
             taxable_total REAL
         );
+        CREATE TABLE settings (key TEXT PRIMARY KEY, value REAL NOT NULL);
         INSERT INTO products VALUES (1, 'Coffee', 'Hot Brews', 105, 1);
         INSERT INTO orders VALUES
             (1, 'TEST/0001', '2026-12-01 10:00:00', 'Takeaway',
              100, 0, 2.5, 2.5, 0, 105, 'Cash', 1);
         INSERT INTO order_items VALUES
             (1, 1, 1, 'Coffee', 1, 105, 105, 100);
+        INSERT INTO settings VALUES ('CGST_RATE', 2.5);
+        INSERT INTO settings VALUES ('SGST_RATE', 2.5);
         """
     )
     connection.commit()
@@ -45,6 +48,7 @@ def test_extraction_reads_existing_tables_without_writing(tmp_path):
     assert len(snapshot.orders) == 1
     assert len(snapshot.order_items) == 1
     assert len(snapshot.products) == 1
+    assert snapshot.settings == {"CGST_RATE": 2.5, "SGST_RATE": 2.5}
     assert source_path.read_bytes() == before
 
     read_only = sqlite3.connect(f"file:{source_path.as_posix()}?mode=ro", uri=True)

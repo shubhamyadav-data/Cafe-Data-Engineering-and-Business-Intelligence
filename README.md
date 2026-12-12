@@ -13,8 +13,10 @@ Power BI. The POS application is not rebuilt or modified here.
 - Phase 1: existing SQLite source inspection complete.
 - Phase 2: repository structure and configuration complete.
 - Phase 3: Supabase PostgreSQL connection and warehouse setup complete.
-- Phase 4: read-only, dry-run-first ETL implemented; live data load awaits approval.
-- SQL analytics, Power BI and portfolio finalization follow in later phases.
+- Phase 4: ETL implementation and dry-run validation complete; initial live warehouse load awaits approval.
+- Phase 5: data-quality checks, read-only warehouse reconciliation, audit/reject monitoring and incremental-state tests implemented; the live warehouse load remains pending approval.
+- Phase 6: seven SELECT-only SQL analytics scripts and guide implemented; local PostgreSQL fixture tests pass. No warehouse data was loaded.
+- Power BI and portfolio finalization follow in later phases.
 
 ## Target architecture
 
@@ -114,4 +116,66 @@ not populated.
 been explicitly approved.** No real POS records are loaded as part of setup or
 dry-run. The migration itself only adds metadata columns and does not replace
 existing warehouse rows.
+
+The completed Phase 4 data validation report is in
+[`docs/validation/phase4_data_validation_report.md`](docs/validation/phase4_data_validation_report.md).
+
+## Phase 5 — Data quality and reconciliation
+
+The Phase 5 source checks validate duplicate identifiers and invoices, required
+and invalid values, references, order/item totals, taxable subtotals, GST
+calculations, and demo/non-demo separation. GST uses the source POS settings and
+preserves the POS residual-SGST calculation; financial reporting uses INR (₹).
+
+Run the read-only warehouse reconciliation and refresh its report:
+
+```powershell
+python -m scripts.run_data_quality_report
+```
+
+This command extracts the POS through SQLite read-only mode and inspects
+Supabase inside a PostgreSQL `READ ONLY` transaction. It reports all nine
+warehouse table counts, relationships, audit/reject totals, source-to-target
+differences, and watermark state. An empty fact warehouse is reported as
+`NOT_LOADED`, not as a record-count failure. It does not apply schema changes or
+write records. The resulting report is
+[`docs/validation/phase5_data_quality_report.md`](docs/validation/phase5_data_quality_report.md).
+
+The existing loader remains insert-only (`ON CONFLICT DO NOTHING`) and does not
+overwrite or delete warehouse records. The current pipeline reads a full source
+snapshot; the watermark records the high-water order ID but is not used to skip
+extraction. Changed or removed source rows require manual reconciliation.
+
+Run automated tests in the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+**No POS records have been loaded into Supabase.** Do not run
+`python -m src.main --load` until the initial live warehouse load has separate
+explicit approval.
+
+## Phase 6 — SQL analytics
+
+Seven read-only analytics queries are organized in `sql/analytics/`; query
+definitions, measures, grains, and Supabase SQL Editor instructions are in
+[`docs/sql_analytics_guide.md`](docs/sql_analytics_guide.md). Genuine business
+KPIs exclude demo orders using `fact_orders.is_demo`; the demo comparison
+reports both classes. Revenue and taxable sales are labeled separately, and
+GST uses the amounts saved by the POS.
+
+Run the disposable, in-memory PostgreSQL fixture tests from the repository
+root:
+
+```powershell
+npm --prefix tests/sql_analytics ci
+npm --prefix tests/sql_analytics test
+```
+
+The fixture tests create their database in PGlite and do not connect to
+Supabase. They verify the SQL against the existing DDL, demo filtering,
+aggregation grain, empty-table behavior, GST totals, product rankings, peak
+periods, and monthly growth when the previous month is absent or zero. The live
+warehouse remains empty pending separate approval for the initial ETL load.
 

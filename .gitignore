@@ -1,4 +1,5 @@
 .venv/
+node_modules/
 .pytest_cache/
 __pycache__/
 *.py[cod]
@@ -19,3 +20,28 @@ data/rejects/*
 !data/rejects/.gitkeep
 backups/
 powerbi/*.pbix
+
+# Local databases and credentials
+*.db
+*.sqlite
+*.sqlite3git status --short
+.env
+.env.*
+
+# Power BI staging and dated backups
+powerbi/staging/
+powerbi/*backup*/
+powerbi/*preFinalize*/
+powerbi/*preBrandPolish*/
+powerbi/*preRenderFix*/
+powerbi/*preRepair*/
+powerbi/*preSalesTypography*/
+powerbi/*preTypography*/
+powerbi/*preVisualRedesign*/
+
+# Keep synthetic Power BI fixtures
+!powerbi/fixtures/*.csv
+
+# Power BI local settings and cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_date","fact_orders","fact_sales","dim_product","dim_payment_method","dim_order_type","Order View","Query1"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_date
+ref table DateTableTemplate_73b3c0f6-c974-4087-a6a0-c683cddea80e
+ref table LocalDateTable_91714950-0fbc-471f-9a6d-9268fb5a91eb
+ref table fact_orders
+ref table LocalDateTable_8a807da7-3a3a-4bed-842f-3dc45df851d1
+ref table LocalDateTable_0bb29a87-1ba9-4850-b3dc-a80fad70b28f
+ref table fact_sales
+ref table LocalDateTable_c38369e0-484f-4296-923b-fcaa06732fd5
+ref table dim_product
+ref table LocalDateTable_fd8adfeb-3cda-4329-8680-24e2c6d03313
+ref table dim_payment_method
+ref table dim_order_type
+ref table Query1
+ref table Calendar
+ref table 'Order View'
+
+ref cultureInfo en-US
+

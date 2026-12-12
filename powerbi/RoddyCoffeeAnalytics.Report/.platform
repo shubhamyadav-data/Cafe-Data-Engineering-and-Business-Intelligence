@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "RoddyCoffeeAnalytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4a3f42fd-22a1-4daa-a9e5-04af212187c2"
+  }
+}

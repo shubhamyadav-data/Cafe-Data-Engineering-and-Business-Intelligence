@@ -1,0 +1,40 @@
+table dim_order_type
+	lineageTag: d7f3d69a-f32a-445d-b560-692a2f86cfe0
+
+	column order_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: e50d600e-4b2f-49f4-9a34-4efa3a56ef10
+		summarizeBy: none
+		sourceColumn: order_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_type
+		dataType: string
+		lineageTag: ef419696-d22a-4432-9ad5-518165207f24
+		summarizeBy: none
+		sourceColumn: order_type
+
+		annotation SummarizationSetBy = Automatic
+
+partition dim_order_type = m
+	mode: import
+	source =
+		let
+			ReadCsv = (path as text) as table =>
+				Table.PromoteHeaders(
+					Csv.Document(File.Contents(path), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					[PromoteAllScalars=true]
+				),
+			SourceRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\source\dim_order_type.csv"),
+			OverlayRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\demo_overlay\dim_order_type.csv"),
+			CombinedRows = Table.Combine({SourceRows, OverlayRows}),
+			DeduplicatedRows = Table.Distinct(CombinedRows, {"order_type_key"}),
+			#"Changed Type" = Table.TransformColumnTypes(DeduplicatedRows, {{"order_type_key", Int64.Type}, {"order_type", type text}}, "en-US")
+		in
+			#"Changed Type"
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

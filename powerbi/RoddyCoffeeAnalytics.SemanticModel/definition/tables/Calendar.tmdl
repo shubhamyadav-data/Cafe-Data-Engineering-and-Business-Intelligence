@@ -1,0 +1,81 @@
+table Calendar
+	lineageTag: de1b435e-ae5a-46aa-917b-626cf9723e4a
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 0997eb1a-1cbc-42cc-b269-24bbe3aadde2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		formatString: 0
+		lineageTag: 0f6d23ea-9e6c-4c67-a955-8de748d20824
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [date_key]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 6cb16dc2-987d-4a0e-a354-3088a691ecab
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: c1fa914a-1ad3-4cec-a435-73136b15a7b7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: b78f9f2f-1a9c-4a0c-9015-5fcae8f7fe8a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		lineageTag: 4473f1fa-cb6c-4646-adde-0cda4cf91d82
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source = ```
+				
+				VAR MinDate =
+				    MINX ( dim_date, dim_date[date_value] )
+				VAR MaxDate =
+				    MAXX ( dim_date, dim_date[date_value] )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( MinDate, MaxDate ),
+				        "date_key", YEAR ( [Date] ) * 10000
+				            + MONTH ( [Date] ) * 100
+				            + DAY ( [Date] ),
+				        "Year", YEAR ( [Date] ),
+				        "Month Number", MONTH ( [Date] ),
+				        "Month", FORMAT ( [Date], "MMMM" ),
+				        "Year Month", FORMAT ( [Date], "yyyy-MM" )
+				    )
+				
+				```
+
+	annotation PBI_Id = 6009b5e1ebf0491584b674bfd977d6d4
+

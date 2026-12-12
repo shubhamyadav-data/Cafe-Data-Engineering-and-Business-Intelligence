@@ -10,6 +10,7 @@ from src.config import ETLConfig
 from src.extract.sqlite_source import extract_snapshot
 from src.load.warehouse import load_snapshot
 from src.transform.sales import transform_snapshot
+from src.validate.quality import validate_source
 
 
 logger = logging.getLogger("roddy.etl")
@@ -36,6 +37,7 @@ def main() -> None:
     source_path = ETLConfig.from_env().sqlite_source_path
     snapshot = extract_snapshot(source_path)
     result = transform_snapshot(snapshot)
+    quality = validate_source(snapshot, result)
 
     report = {
         "run_id": str(run_id),
@@ -45,6 +47,11 @@ def main() -> None:
         "rejected_counts": result.reject_counts,
         "rejected_total": len(result.rejects),
         "demo_orders_flagged": sum(order["is_demo"] for order in result.orders),
+        "quality_status": quality["overall_status"],
+        "quality_check_counts": {
+            status: sum(check["status"] == status for check in quality["checks"])
+            for status in ("PASS", "WARN", "FAIL", "INFO")
+        },
     }
     print(json.dumps(report, indent=2, sort_keys=True))
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="165" viewBox="0 0 1920 165" role="img" aria-labelledby="title desc">
+  <title id="title">Roddy Coffee dashboard header</title>
+  <desc id="desc">Espresso-brown header field with restrained coffee-bean line accents.</desc>
+  <rect width="1920" height="165" fill="#4A2C20"/>
+  <path d="M0 161H1920" stroke="#9A6847" stroke-width="4"/>
+  <g fill="none" stroke="#9A6847" stroke-width="2" opacity=".32">
+    <path d="M1780 35c22-18 54-9 62 12s-12 47-35 55-48-8-48-30 11-30 21-37Z"/>
+    <path d="M1780 40c15 13 31 31 38 55"/>
+    <path d="M1865 85c18-16 43-9 50 8s-10 37-29 44-39-6-39-24 9-25 18-28Z"/>
+    <path d="M1867 90c12 10 25 24 31 43"/>
+  </g>
+</svg>

@@ -1,0 +1,185 @@
+table fact_sales
+	lineageTag: 01a3f029-5e96-4ac3-8a97-b5924a275a59
+
+	measure 'Genuine Taxable Sales' = ```
+			
+			CALCULATE (
+			    SUM ( fact_sales[taxable_amount] ),
+			    fact_orders[is_demo] = FALSE()
+			)
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 795ca2b0-9c87-4e11-a675-43c6930d2d62
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Genuine Item Revenue' = ```
+			
+			CALCULATE (
+			    SUM ( fact_sales[line_total] ),
+			    fact_orders[is_demo] = FALSE()
+			)
+			
+			```
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: b2f7a83e-d725-4f45-b621-b73fe2af14e3
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Genuine Units Sold' = ```
+			
+			CALCULATE (
+			    SUM ( fact_sales[quantity] ),
+			    fact_orders[is_demo] = FALSE()
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 3cb080ca-dbb2-4f75-882e-67191a39c591
+
+	measure 'Demo Item Revenue' = CALCULATE ( SUM ( fact_sales[line_total] ), fact_orders[is_demo] = TRUE () )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 7c9263ec-d1e9-4223-8428-6b56c1eae186
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'All Item Revenue' = SUM ( fact_sales[line_total] )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 4b042ec9-7233-43aa-8fd9-67745b0b11a8
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected Item Revenue' = SWITCH ( [Selected Order View], "Genuine Orders", [Genuine Item Revenue], "Demo Orders", [Demo Item Revenue], [All Item Revenue] )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: a7dc9447-c5d7-4b1f-aec8-03ef9f65973d
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected Taxable Sales' = SWITCH ( [Selected Order View], "Genuine Orders", [Genuine Taxable Sales], "Demo Orders", CALCULATE ( SUM ( fact_sales[taxable_amount] ), fact_orders[is_demo] = TRUE () ), SUM ( fact_sales[taxable_amount] ) )
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 9bb31e35-d72e-4729-9c6a-76bb6761f881
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+
+	measure 'Selected Units Sold' = SWITCH ( [Selected Order View], "Genuine Orders", [Genuine Units Sold], "Demo Orders", CALCULATE ( SUM ( fact_sales[quantity] ), fact_orders[is_demo] = TRUE () ), SUM ( fact_sales[quantity] ) )
+		formatString: #,0
+		lineageTag: d3d3c3ef-d068-4510-bd2e-9e04e815453d
+
+	column sales_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b4195f8-dce0-43f9-8d37-a2d28a3e9082
+		summarizeBy: sum
+		sourceColumn: sales_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 559c171f-98f3-4a7d-ac12-6cd80f6a1f4a
+		summarizeBy: sum
+		sourceColumn: source_item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: fe48873d-a838-4efd-99c8-9f82de82900a
+		summarizeBy: none
+		sourceColumn: source_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9edd3654-974a-45c0-95e2-3d696d38b59a
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c51a97a-775e-449b-870f-3d7a046f82ec
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: eb77fb6b-2d39-4df9-a398-f957551aca9c
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column line_total
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: 4cc93d78-dbe4-4914-ace5-e32334f82bac
+		summarizeBy: sum
+		sourceColumn: line_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column taxable_amount
+		dataType: decimal
+		formatString: "₹"#,##,##0.00;-"₹"#,##,##0.00;"₹"0.00
+		lineageTag: cc52d103-f20b-4d96-b505-56215894816a
+		summarizeBy: sum
+		sourceColumn: taxable_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"hi-IN"}
+	column loaded_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d3ca334e-90d9-45e1-a18f-42cdfc418a68
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+		variation Variation
+			isDefault
+			relationship: 7e8df9c4-fd18-4a6d-b8aa-4e1213ee26ce
+			defaultHierarchy: LocalDateTable_c38369e0-484f-4296-923b-fcaa06732fd5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_product_name
+		dataType: string
+		lineageTag: c4e7b158-f604-406a-8ede-9ec0290e3ad1
+		summarizeBy: none
+		sourceColumn: source_product_name
+
+		annotation SummarizationSetBy = Automatic
+
+partition fact_sales = m
+	mode: import
+	source =
+		let
+			ReadCsv = (path as text) as table =>
+				Table.PromoteHeaders(
+					Csv.Document(File.Contents(path), [Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					[PromoteAllScalars=true]
+				),
+			SourceRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\source\fact_sales.csv"),
+			OverlayRows = ReadCsv("C:\Users\KING\Downloads\Roddy-Coffee-Data-Engineering-BI\powerbi\staging\roddy_coffee_2026-02-01_to_2026-12-06\demo_overlay\fact_sales.csv"),
+			CombinedRows = Table.Combine({SourceRows, OverlayRows}),
+			NormalizedLoadedAt = Table.TransformColumns(CombinedRows, {{"loaded_at", each if _ = null or Text.Trim(Text.From(_)) = "" then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(Text.From(_)))), type nullable datetime}}),
+			#"Changed Type" = Table.TransformColumnTypes(NormalizedLoadedAt, {{"sales_key", Int64.Type}, {"source_item_id", Int64.Type}, {"source_order_id", Int64.Type}, {"product_key", Int64.Type}, {"quantity", Int64.Type}, {"unit_price", Currency.Type}, {"line_total", Currency.Type}, {"taxable_amount", Currency.Type}, {"loaded_at", type nullable datetime}, {"source_product_name", type text}}, "en-US")
+		in
+			#"Changed Type"
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
