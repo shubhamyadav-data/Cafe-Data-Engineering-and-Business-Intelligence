@@ -1,54 +1,193 @@
-# Roddy Coffee — Data Engineering & BI
+# Roddy Coffee — Data Engineering & Business Intelligence
 
-A separate analytics repository for the existing Roddy Coffee POS and owner dashboard.
+A Data Engineering and Business Intelligence portfolio project built around the existing Roddy Coffee POS system.
 
-## Purpose
+This project develops a separate analytics layer for extracting, transforming, validating, and analyzing operational sales data, with PostgreSQL warehouse design, SQL analytics, and Power BI reporting.
 
-This project extracts the operational SQLite data, transforms it into a
-PostgreSQL star schema, applies data-quality controls, and exposes it to
-Power BI. The POS application is not rebuilt or modified here.
+The original POS application is not rebuilt or modified.
 
-## Repository status
+## About Roddy Coffee
 
-- Phase 1: existing SQLite source inspection complete.
-- Phase 2: repository structure and configuration complete.
-- Phase 3: Supabase PostgreSQL connection and warehouse setup complete.
-- Phase 4: ETL implementation and dry-run validation complete; initial live warehouse load awaits approval.
-- Phase 5: data-quality checks, read-only warehouse reconciliation, audit/reject monitoring and incremental-state tests implemented; the live warehouse load remains pending approval.
-- Phase 6: seven SELECT-only SQL analytics scripts and guide implemented; local PostgreSQL fixture tests pass. No warehouse data was loaded.
-- Power BI and portfolio finalization follow in later phases.
+Roddy Coffee is the real-world café business used as the business context for this project.
 
-## Target architecture
+The existing Roddy Coffee POS system manages operational activities such as orders, products, payments, and sales records.
+
+This project builds a separate Data Engineering and Business Intelligence solution around that existing system to help understand business performance through data.
+
+### Business Use Cases
+
+- **Sales Monitoring:** Track sales, order volumes, and business performance.
+- **Product Analysis:** Identify popular products and understand product-level sales.
+- **Financial Analysis:** Review revenue, taxable sales, and GST-related metrics.
+- **Order Analysis:** Compare genuine business orders with demonstration data.
+- **Business Insights:** Turn operational sales records into meaningful reports for business decision-making.
+
+The objective is to transform operational data into useful business insights without rebuilding or modifying the existing POS application.
+
+---
+
+## Project Overview
+The project demonstrates a data engineering and analytics workflow:
+
+- Extract operational data from SQLite.
+- Transform and validate data using Python.
+- Design a PostgreSQL analytical warehouse using a star schema.
+- Implement data-quality checks and reconciliation.
+- Develop read-only SQL analytics.
+- Build an interactive Power BI dashboard.
+
+## Target Architecture
 
 ```text
-Roddy Coffee POS
-       |
-       v
-SQLite operational database
-       |
-       v
-Python extraction and validation
-       |
-       v
-Supabase PostgreSQL analytics schema
-       |
-       v
-SQL analytics
-       |
-       v
-Power BI
+Existing Roddy Coffee POS
+          |
+          v
+SQLite Operational Database
+          |
+          v
+Python Extraction & Validation
+          |
+          v
+Supabase PostgreSQL Warehouse
+          |
+          v
+SQL Analytics
+          |
+          v
+Power BI Dashboard
 ```
 
-## Security rules
+**Implementation note:** The ETL pipeline, warehouse schema, validation, and analytics have been developed. The initial live POS data load into Supabase has not been performed. The current Power BI dashboard uses prepared CSV data.
 
-- Never commit `.env`, database credentials, private backups or live customer data.
-- Keep approved sample data in `data/sample/`.
-- Connect Power BI to the analytical PostgreSQL database, not the POS SQLite database.
-- Configure PostgreSQL credentials only in a local `.env` file.
+---
 
-## Initial setup
+## Power BI Dashboard
 
-Run these commands in PowerShell from this repository:
+The dashboard contains three report pages designed to provide an overview of business performance.
+
+### 1. Sales Overview
+
+Provides an overview of sales performance, order activity, and key business metrics.
+
+![Sales Overview](powerbi/screenshots/sales-overview.png)
+
+<sub>PNG file: `sales-overview.png`</sub>
+
+### 2. Product Performance
+
+Analyzes product-level sales and performance to help understand which products contribute to business performance.
+
+![Product Performance](powerbi/screenshots/Product%20Performance.png)
+
+<sub>PNG file: `Product Performance.png`</sub>
+
+### 3. Financial Analytics
+
+Provides financial reporting, revenue analysis, and business-level financial insights.
+
+![Financial Analytics](powerbi/screenshots/Financial%20Analytics.png)
+
+<sub>PNG file: `Financial Analytics.png`</sub>
+
+### Dashboard Features
+
+- Three interactive report pages.
+- Demo and genuine order filtering.
+- Sales and order KPIs.
+- Product performance analysis.
+- Financial analytics.
+- INR currency reporting.
+- Roddy Coffee branding and visual identity.
+- Separate order-level and product-level analysis.
+
+The refreshed Power BI `.pbix` file is maintained locally and excluded from Git.
+
+---
+
+## Technology Stack
+
+| Category | Technology |
+|---|---|
+| Programming | Python |
+| Source Database | SQLite |
+| Data Warehouse | PostgreSQL / Supabase |
+| Data Transformation | Python ETL |
+| Analytics | SQL |
+| Business Intelligence | Microsoft Power BI |
+| Testing | Pytest, PGlite |
+| Version Control | Git and GitHub |
+
+---
+
+## Data and Business Rules
+
+- Currency: Indian Rupees (INR).
+- Total GST: 5%.
+- CGST: 2.5%.
+- SGST: 2.5%.
+- Service charge: 0%.
+- Demo orders are identified separately from genuine orders.
+- Genuine business KPIs exclude demo orders where appropriate.
+- Demo-versus-genuine comparisons retain both order classes.
+
+---
+
+## Repository Structure
+
+```text
+Roddy-Coffee-Data-Engineering-BI/
+│
+├── docs/
+│   ├── validation/
+│   ├── architecture.md
+│   ├── data_dictionary.md
+│   ├── project_workflow.md
+│   ├── sql_analytics_guide.md
+│   └── powerbi_implementation_design.md
+│
+├── powerbi/
+│   ├── assets/
+│   ├── fixtures/
+│   ├── screenshots/
+│   │   ├── sales-overview.png
+│   │   ├── Product Performance.png
+│   │   └── Financial Analytics.png
+│   ├── RoddyCoffeeAnalytics.Report/
+│   ├── RoddyCoffeeAnalytics.SemanticModel/
+│   └── RoddyCoffeeAnalytics.pbip
+│
+├── scripts/
+│
+├── sql/
+│   ├── analytics/
+│   └── migrations/
+│
+├── src/
+│   ├── extract/
+│   ├── transform/
+│   ├── load/
+│   └── validate/
+│
+├── tests/
+│   └── sql_analytics/
+│
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## Phase 1–3: Source Inspection and Warehouse Setup
+
+The project uses the existing Roddy Coffee POS SQLite database as its operational source.
+
+The Supabase PostgreSQL project contains the `roddy` analytical schema and warehouse tables.
+
+The connection is configured through a local `.env` file.
+
+To initialize the Python environment:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -58,124 +197,182 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Fill the PostgreSQL values in `.env` only after Supabase is configured in Phase 3.
-The source SQLite path is optional for local extraction and must remain separate
-from committed data.
+Configure the PostgreSQL connection values in `.env` after setting up Supabase.
 
-## Phase 3 — Supabase setup
+To initialize the warehouse:
 
-1. Sign in to Supabase yourself and create a project with an appropriate strong
-   database password. Do not share your account password.
-2. In the project, open **Project Settings → Database** and locate the
-   connection parameters. Prefer the Session Pooler for clients that cannot
-   connect over IPv6; use the connection values Supabase provides.
-3. Copy only the host, port, database name, user and database password into this
-   repository's local `.env`. Keep `DB_SSLMODE=require`.
-4. From this repository root, run:
+```powershell
+python -m scripts.setup_supabase
+```
 
-   ```powershell
-   python -m scripts.setup_supabase
-   ```
+The setup creates the schema and tables using `IF NOT EXISTS`.
 
-   This tests PostgreSQL connectivity and creates the `roddy` schema and
-   warehouse tables. The SQL uses `IF NOT EXISTS` and does not modify existing
-   rows.
+---
 
-Do not upload credentials or database backups to GitHub. If credentials were
-ever committed or shared, rotate the database password in Supabase.
+## Phase 4: Python ETL Pipeline
 
-## Phase 4 — Read-only ETL
+The source database is the existing POS SQLite database.
 
-The source is the existing POS file at
-`C:\Users\KING\Downloads\RoddysCoffee-Windows-v5\roddy_cafe.db`. Configure
-`SQLITE_SOURCE_PATH` in the analytics repository's local `.env` if the POS
-installation is elsewhere. The extractor opens SQLite in read-only mode and
-does not copy the operational database.
+The extractor:
 
-Run a dry run from the analytics repository:
+- Opens SQLite in read-only mode.
+- Extracts orders and sales records.
+- Transforms and validates the extracted data.
+- Identifies demo invoices using the `DEMO/` prefix.
+- Performs order-level and item-level financial reconciliation.
+- Tracks rejected records and validation results.
+
+Run the default dry-run:
 
 ```powershell
 python -m src.main
 ```
 
-Dry-run is the default: it prints source, transformed, rejected and demo-order
-counts, but does not connect to Supabase or write any records. It performs
-order-level and item-level financial reconciliation and identifies `DEMO/`
-invoices without discarding them.
+Dry-run does not connect to Supabase or write warehouse records.
 
-The additive migration adds `fact_orders.is_demo` and
-`fact_sales.source_product_name`. Warehouse inserts are keyed and use
-`ON CONFLICT DO NOTHING`, so repeated runs do not duplicate or overwrite facts
-or dimensions. Existing warehouse rows are intentionally immutable to this
-pipeline; source corrections are not automatically applied and require explicit
-manual reconciliation rather than overwriting loaded values. The ETL records
-audit, reject and watermark metadata when run in load mode. Reject payloads are
-not populated.
+The warehouse migrations introduce:
 
-**Do not run `python -m src.main --load` until a live warehouse data load has
-been explicitly approved.** No real POS records are loaded as part of setup or
-dry-run. The migration itself only adds metadata columns and does not replace
-existing warehouse rows.
+- `fact_orders.is_demo`
+- `fact_sales.source_product_name`
 
-The completed Phase 4 data validation report is in
-[`docs/validation/phase4_data_validation_report.md`](docs/validation/phase4_data_validation_report.md).
+Warehouse inserts use `ON CONFLICT DO NOTHING` to prevent duplicate inserts. Existing records are not automatically overwritten or deleted.
 
-## Phase 5 — Data quality and reconciliation
+**Important:** Do not run `python -m src.main --load` until the initial live warehouse data load has been explicitly approved.
 
-The Phase 5 source checks validate duplicate identifiers and invoices, required
-and invalid values, references, order/item totals, taxable subtotals, GST
-calculations, and demo/non-demo separation. GST uses the source POS settings and
-preserves the POS residual-SGST calculation; financial reporting uses INR (₹).
+Documentation:
 
-Run the read-only warehouse reconciliation and refresh its report:
+[Phase 4 Data Validation Report](docs/validation/phase4_data_validation_report.md)
+
+---
+
+## Phase 5: Data Quality and Reconciliation
+
+Data-quality checks cover:
+
+- Duplicate identifiers and invoices.
+- Required and invalid values.
+- Reference integrity.
+- Order and item totals.
+- Taxable subtotals.
+- GST calculations.
+- Demo and genuine order separation.
+
+Run the read-only warehouse reconciliation:
 
 ```powershell
 python -m scripts.run_data_quality_report
 ```
 
-This command extracts the POS through SQLite read-only mode and inspects
-Supabase inside a PostgreSQL `READ ONLY` transaction. It reports all nine
-warehouse table counts, relationships, audit/reject totals, source-to-target
-differences, and watermark state. An empty fact warehouse is reported as
-`NOT_LOADED`, not as a record-count failure. It does not apply schema changes or
-write records. The resulting report is
-[`docs/validation/phase5_data_quality_report.md`](docs/validation/phase5_data_quality_report.md).
+The reconciliation checks all nine warehouse tables, relationships, audit and reject totals, source-to-target differences, and watermark state.
 
-The existing loader remains insert-only (`ON CONFLICT DO NOTHING`) and does not
-overwrite or delete warehouse records. The current pipeline reads a full source
-snapshot; the watermark records the high-water order ID but is not used to skip
-extraction. Changed or removed source rows require manual reconciliation.
+An empty warehouse is reported as `NOT_LOADED`, not as a record-count failure.
 
-Run automated tests in the project virtual environment:
+The command does not apply schema changes or write records.
+
+Documentation:
+
+[Phase 5 Data Quality Report](docs/validation/phase5_data_quality_report.md)
+
+Run Python tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-**No POS records have been loaded into Supabase.** Do not run
-`python -m src.main --load` until the initial live warehouse load has separate
-explicit approval.
+---
 
-## Phase 6 — SQL analytics
+## Phase 6: SQL Analytics
 
-Seven read-only analytics queries are organized in `sql/analytics/`; query
-definitions, measures, grains, and Supabase SQL Editor instructions are in
-[`docs/sql_analytics_guide.md`](docs/sql_analytics_guide.md). Genuine business
-KPIs exclude demo orders using `fact_orders.is_demo`; the demo comparison
-reports both classes. Revenue and taxable sales are labeled separately, and
-GST uses the amounts saved by the POS.
+Seven read-only SQL analytics queries are organized in:
 
-Run the disposable, in-memory PostgreSQL fixture tests from the repository
-root:
+```text
+sql/analytics/
+```
+
+The analytics cover:
+
+- Genuine business KPIs.
+- Demo-versus-genuine comparisons.
+- Revenue and taxable sales.
+- GST reporting.
+- Product rankings.
+- Peak business periods.
+- Monthly growth.
+
+Genuine business KPIs exclude demo orders using `fact_orders.is_demo`.
+
+Documentation:
+
+[SQL Analytics Guide](docs/sql_analytics_guide.md)
+
+### SQL Analytics Testing
+
+Run the SQL fixture tests:
 
 ```powershell
 npm --prefix tests/sql_analytics ci
 npm --prefix tests/sql_analytics test
 ```
 
-The fixture tests create their database in PGlite and do not connect to
-Supabase. They verify the SQL against the existing DDL, demo filtering,
-aggregation grain, empty-table behavior, GST totals, product rankings, peak
-periods, and monthly growth when the previous month is absent or zero. The live
-warehouse remains empty pending separate approval for the initial ETL load.
+The tests use PGlite with a disposable in-memory PostgreSQL database. They do not connect to Supabase.
 
+They verify SQL compatibility, demo filtering, aggregation grain, empty-table behavior, GST totals, product rankings, peak periods, and monthly growth.
+
+---
+
+## Phase 7: Power BI Implementation
+
+The Power BI report contains three pages:
+
+1. Sales Overview.
+2. Product Performance.
+3. Financial Analytics.
+
+The report uses prepared CSV data for the current dashboard refresh.
+
+It includes demo-versus-genuine filtering and separates order-level metrics from product-level metrics to avoid incorrect aggregation.
+
+The editable Power BI project source is maintained under:
+
+```text
+powerbi/
+```
+
+The `.pbix` binary is excluded from Git. The PBIP report and semantic model source files are maintained in the repository.
+
+---
+
+## Security and Data Protection
+
+- Never commit `.env` files or database credentials.
+- Never commit private database backups or live customer data.
+- Keep approved sample data separate from operational data.
+- Keep the original POS database unchanged.
+- Use the analytical warehouse for future Power BI live connections after the initial warehouse load is approved.
+- Store PostgreSQL credentials only in a local `.env` file.
+
+---
+
+## Project Documentation
+
+Additional documentation:
+
+- [Architecture](docs/architecture.md)
+- [Data Dictionary](docs/data_dictionary.md)
+- [Project Workflow](docs/project_workflow.md)
+- [SQL Analytics Guide](docs/sql_analytics_guide.md)
+- [Power BI Implementation Design](docs/powerbi_implementation_design.md)
+
+---
+
+## Final Note
+
+This project demonstrates practical skills in Python ETL development, relational data modeling, PostgreSQL warehouse design, data-quality validation, SQL analytics, and Power BI dashboard development.
+
+The existing Roddy Coffee POS remains separate and unchanged.
+
+The initial live Supabase warehouse data load is intentionally pending approval.
+
+---
+
+**Roddy Coffee — Data Engineering & Business Intelligence Portfolio Project**
