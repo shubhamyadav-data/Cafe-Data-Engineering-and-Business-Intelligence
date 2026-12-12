@@ -135,7 +135,12 @@ The refreshed Power BI `.pbix` file is maintained locally and excluded from Git.
 ## Repository Structure
 
 ```text
-Roddy-Coffee-Data-Engineering-BI/
+Roddy-Coffee-Data-Engineering-BI
+├── data/
+├── raw/          # Raw source data
+├── processed/    # Cleaned and transformed data
+├── rejects/      # Records rejected during validation
+└── sample/       # Sample datasets for development and testing
 │
 ├── docs/
 │   ├── validation/
