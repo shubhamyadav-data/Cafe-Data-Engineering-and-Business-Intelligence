@@ -135,7 +135,6 @@ The refreshed Power BI `.pbix` file is maintained locally and excluded from Git.
 ## Repository Structure
 
 ```text
-```text
 Roddy-Coffee-Data-Engineering-BI/
 │
 ├── data/
