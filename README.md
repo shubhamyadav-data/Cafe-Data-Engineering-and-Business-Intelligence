@@ -222,6 +222,21 @@ The source database is the existing POS SQLite database.
 
 The extractor:
 
+### Scheduled POS Data Synchronization
+
+The existing Roddy Coffee Windows POS is the operational source for the analytics pipeline.
+
+The planned automated synchronization is designed to:
+
+- Check the POS SQLite database for newly created orders.
+- Run on a scheduled 15-minute interval.
+- Extract newly available order and sales records.
+- Validate and transform incoming data.
+- Load approved records into the Supabase PostgreSQL warehouse.
+- Make updated data available for SQL analytics and Power BI.
+
+**Current status:** The ETL pipeline supports dry-run execution. The initial live warehouse load and automated 15-minute synchronization are pending implementation and approval.
+
 - Opens SQLite in read-only mode.
 - Extracts orders and sales records.
 - Transforms and validates the extracted data.
