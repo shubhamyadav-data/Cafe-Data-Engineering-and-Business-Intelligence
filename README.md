@@ -135,51 +135,54 @@ The refreshed Power BI `.pbix` file is maintained locally and excluded from Git.
 ## Repository Structure
 
 ```text
-Roddy-Coffee-Data-Engineering-BI
+```text
+Roddy-Coffee-Data-Engineering-BI/
+│
 ├── data/
-├── raw/          # Raw source data
-├── processed/    # Cleaned and transformed data
-├── rejects/      # Records rejected during validation
-└── sample/       # Sample datasets for development and testing
+│   ├── raw/                  # Raw source data extracted from the POS
+│   ├── processed/            # Cleaned and transformed datasets
+│   ├── rejects/              # Records rejected during data validation
+│   └── sample/               # Sample datasets for development and testing
 │
 ├── docs/
-│   ├── validation/
-│   ├── architecture.md
-│   ├── data_dictionary.md
-│   ├── project_workflow.md
-│   ├── sql_analytics_guide.md
-│   └── powerbi_implementation_design.md
+│   ├── validation/           # Data quality and validation documentation
+│   ├── architecture.md       # Project architecture and data flow
+│   ├── data_dictionary.md    # Table definitions and column descriptions
+│   ├── project_workflow.md   # Project phases and implementation workflow
+│   ├── sql_analytics_guide.md # SQL analytics queries and explanations
+│   └── powerbi_implementation_design.md # Power BI design and implementation
 │
 ├── powerbi/
-│   ├── assets/
-│   ├── fixtures/
-│   ├── screenshots/
+│   ├── assets/               # Dashboard assets, branding and visual resources
+│   ├── fixtures/             # CSV datasets used by Power BI
+│   ├── screenshots/          # Dashboard screenshots for documentation
 │   │   ├── sales-overview.png
 │   │   ├── Product Performance.png
 │   │   └── Financial Analytics.png
-│   ├── RoddyCoffeeAnalytics.Report/
-│   ├── RoddyCoffeeAnalytics.SemanticModel/
-│   └── RoddyCoffeeAnalytics.pbip
+│   ├── RoddyCoffeeAnalytics.Report/       # Power BI report definition
+│   ├── RoddyCoffeeAnalytics.SemanticModel/ # Power BI semantic model
+│   └── RoddyCoffeeAnalytics.pbip          # Power BI Project entry point
 │
-├── scripts/
+├── scripts/                  # Utility and project execution scripts
 │
 ├── sql/
-│   ├── analytics/
-│   └── migrations/
+│   ├── analytics/            # Business intelligence and analytical SQL queries
+│   └── migrations/           # Database schema migration scripts
 │
 ├── src/
-│   ├── extract/
-│   ├── transform/
-│   ├── load/
-│   └── validate/
+│   ├── extract/               # Extract data from the POS database
+│   ├── transform/             # Clean and transform extracted data
+│   ├── load/                  # Load data into the analytics warehouse
+│   └── validate/              # Data quality checks and validation logic
 │
 ├── tests/
-│   └── sql_analytics/
+│   └── sql_analytics/         # Tests for SQL analytics
 │
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
+├── .env.example              # Example environment configuration
+├── .gitignore                # Files and folders excluded from Git
+├── requirements.txt          # Python project dependencies
+└── README.md                 # Project overview and documentation
+```
 ```
 
 ---
