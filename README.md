@@ -1,4 +1,4 @@
-# Roddy Coffee — Data Engineering & Business Intelligence
+# Cafe — Data Engineering & Business Intelligence
 
 A Data Engineering and Business Intelligence portfolio project built around the existing Roddy Coffee POS system.
 
